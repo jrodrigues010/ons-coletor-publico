@@ -1,0 +1,748 @@
+{
+  "schemaVersion": 1,
+  "reasonLabels": {
+    "ordemmerito": "Ordem de mérito",
+    "ordemdemeritoref": "Ordem de mérito de referência",
+    "ordemdemeritoacimadainflex": "Ordem de mérito acima da inflexibilidade",
+    "inflexibilidade": "Inflexibilidade",
+    "inflexembutmerito": "Inflexibilidade embutida no mérito",
+    "inflexpura": "Inflexibilidade pura",
+    "razaoeletrica": "Razão elétrica",
+    "garantiaenergetica": "Garantia energética",
+    "gfom": "GFOM",
+    "reposicaoperdas": "Reposição de perdas",
+    "exportacao": "Exportação",
+    "reservapotencia": "Reserva de potência",
+    "gsub": "GSUB",
+    "unitcommitment": "Unit commitment",
+    "constrainedoff": "Constrained off",
+    "inflexibilidadedessem": "Inflexibilidade DESSEM"
+  },
+  "profiles": [
+    {
+      "region": "N",
+      "planningCode": 116.0,
+      "ceg": "UTE.GN.MA.031193-6.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 140.0,
+      "ceg": "UTE.GN.AM.031888-4.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 176.0,
+      "ceg": "UTE.CM.MA.029700-3.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 201.0,
+      "ceg": "UTE.GN.AM.027250-7.02"
+    },
+    {
+      "region": "N",
+      "planningCode": 203.0,
+      "ceg": "UTE.PE.AM.029499-3.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 204.0,
+      "ceg": "UTE.GN.AM.029272-9.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 205.0,
+      "ceg": "UTE.GN.AM.029432-2.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 207.0,
+      "ceg": "UTE.GN.AM.029361-0.02"
+    },
+    {
+      "region": "N",
+      "planningCode": 209.0,
+      "ceg": "UTE.PE.AM.029276-1.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 21.0,
+      "ceg": "UTE.GN.MA.030203-1.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 212.0,
+      "ceg": "UTE.GN.MA.030800-5.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 239.0,
+      "ceg": "UTE.GN.MA.040562-0.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 240.0,
+      "ceg": "UTE.GN.PA.037898-4.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 260.0,
+      "ceg": "UTE.GN.AM.035071-0.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 264.0,
+      "ceg": "UTE.GN.AM.035316-7.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 322.0,
+      "ceg": "UTE.AI.RR.044586-0.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 323.0,
+      "ceg": "UTE.FL.RR.044603-3.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 324.0,
+      "ceg": "UTE.FL.RR.044604-1.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 326.0,
+      "ceg": "UTE.GN.RR.044619-0.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 327.0,
+      "ceg": "UTE.PE.RR.044653-0.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 328.0,
+      "ceg": "UTE.BL.RR.044588-6.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 329.0,
+      "ceg": "UTE.FL.RR.044605-0.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 330.0,
+      "ceg": "UTE.FL.RR.044606-8.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 36.0,
+      "ceg": "UTE.GN.MA.030202-3.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 46.0,
+      "ceg": "UTE.GN.MA.030196-5.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 600.0,
+      "ceg": "UTE.GN.MA.030202-3.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 601.0,
+      "ceg": "UTE.GN.MA.030202-3.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 602.0,
+      "ceg": "UTE.GN.MA.030203-1.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 603.0,
+      "ceg": "UTE.GN.MA.030203-1.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 604.0,
+      "ceg": "UTE.GN.MA.030196-5.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 605.0,
+      "ceg": "UTE.GN.MA.030196-5.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 606.0,
+      "ceg": "UTE.GN.MA.031193-6.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 607.0,
+      "ceg": "UTE.GN.MA.031193-6.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 70.0,
+      "ceg": "UTE.PE.MA.029668-6.01"
+    },
+    {
+      "region": "N",
+      "planningCode": 73.0,
+      "ceg": "UTE.PE.MA.029705-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 106.0,
+      "ceg": "UTE.FL.BA.030979-6.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 144.0,
+      "ceg": "UTE.PE.PE.028584-6.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 147.0,
+      "ceg": "UTE.GN.BA.032545-7.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 151.0,
+      "ceg": "UTE.PE.RN.028655-9.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 152.0,
+      "ceg": "UTE.GN.PE.028326-6.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 161.0,
+      "ceg": "UTE.PE.RN.029556-6.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 162.0,
+      "ceg": "UTE.PE.PE.031303-3.02"
+    },
+    {
+      "region": "NE",
+      "planningCode": 163.0,
+      "ceg": "UTE.CM.CE.030098-5.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 167.0,
+      "ceg": "UTE.CM.CE.029720-8.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 170.0,
+      "ceg": "UTE.PE.PE.029719-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 221.0,
+      "ceg": "UTE.AI.BA.029634-1.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 223.0,
+      "ceg": "UTE.GN.BA.033467-7.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 224.0,
+      "ceg": "UTE.GN.SE.032228-8.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 235.0,
+      "ceg": "UTE.PE.PE.031304-1.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 241.0,
+      "ceg": "UTE.GN.BA.037897-6.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 43.0,
+      "ceg": "UTE.GN.BA.027263-9.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 52.0,
+      "ceg": "UTE.PE.PB.000612-2.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 53.0,
+      "ceg": "UTE.PE.BA.029653-8.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 55.0,
+      "ceg": "UTE.PE.BA.029639-2.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 57.0,
+      "ceg": "UTE.PE.CE.029654-6.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 58.0,
+      "ceg": "UTE.GN.CE.028358-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 620.0,
+      "ceg": "UTE.CM.CE.029720-8.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 639.0,
+      "ceg": "UTE.PE.PB.029641-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 640.0,
+      "ceg": "UTE.PE.PB.029641-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 641.0,
+      "ceg": "UTE.PE.PB.029638-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 642.0,
+      "ceg": "UTE.PE.PB.029638-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 643.0,
+      "ceg": "UTE.PE.PB.029638-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 644.0,
+      "ceg": "UTE.PE.PB.029638-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 645.0,
+      "ceg": "UTE.PE.PB.029641-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 646.0,
+      "ceg": "UTE.PE.PB.029641-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 67.0,
+      "ceg": "UTE.PE.PB.029641-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 69.0,
+      "ceg": "UTE.PE.PB.029638-4.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 83.0,
+      "ceg": "UTE.GN.RN.028225-1.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 96.0,
+      "ceg": "UTE.GN.PE.028031-3.01"
+    },
+    {
+      "region": "NE",
+      "planningCode": 98.0,
+      "ceg": "UTE.PE.PE.030120-5.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 107.0,
+      "ceg": "UTE.CM.RS.032282-2.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 149.0,
+      "ceg": "UTE.AI.RS.034046-4.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 156.0,
+      "ceg": "UTE.CM.RS.029767-4.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 24.0,
+      "ceg": "UTE.CM.SC.027094-6.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 25.0,
+      "ceg": "UTE.CM.SC.027093-8.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 254.0,
+      "ceg": "UTE.GN.PR.037896-8.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 26.0,
+      "ceg": "UTE.CM.SC.001260-2.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 27.0,
+      "ceg": "UTE.CM.SC.001260-2.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 28.0,
+      "ceg": "UTE.CM.PR.000955-5.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 35.0,
+      "ceg": "UTE.GN.RS.002913-0.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 48.0,
+      "ceg": "UTE.GN.PR.027733-9.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 637.0,
+      "ceg": "UTE.GN.PR.027733-9.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 638.0,
+      "ceg": "UTE.GN.RS.002913-0.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 64.0,
+      "ceg": "UTE.GN.RS.028038-0.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 647.0,
+      "ceg": "UTE.GN.RS.028038-0.01"
+    },
+    {
+      "region": "S",
+      "planningCode": 648.0,
+      "ceg": "UTE.GN.RS.028038-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 108.0,
+      "ceg": "UTE.PE.GO.028654-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 110.0,
+      "ceg": "UTE.GN.SP.028191-3.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 12.0,
+      "ceg": "UTE.GN.MT.027003-2.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 137.0,
+      "ceg": "UTE.GN.RJ.032955-0.02"
+    },
+    {
+      "region": "SE",
+      "planningCode": 146.0,
+      "ceg": "UTE.AI.MG.031268-1.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 15.0,
+      "ceg": "UTE.GN.ES.030054-3.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 153.0,
+      "ceg": "UTE.PE.GO.028612-5.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 182.0,
+      "ceg": "UTE.PE.GO.001946-1.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 194.0,
+      "ceg": "UTE.GN.RO.028033-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 211.0,
+      "ceg": "UTE.GN.RJ.030769-6.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 229.0,
+      "ceg": "UTE.FL.MS.035085-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 236.0,
+      "ceg": "UTE.GN.RJ.032211-3.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 238.0,
+      "ceg": "UTE.GN.RJ.038173-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 245.0,
+      "ceg": "UTE.GN.RJ.055914-8.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 246.0,
+      "ceg": "UTE.GN.RJ.055917-2.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 248.0,
+      "ceg": "UTE.GN.SP.055998-9.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 249.0,
+      "ceg": "UTE.GN.RJ.055706-4.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 250.0,
+      "ceg": "UTE.GN.RJ.055707-2.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 251.0,
+      "ceg": "UTE.GN.ES.056045-6.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 253.0,
+      "ceg": "UTE.GN.ES.056350-1.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 334.0,
+      "ceg": "UTE.GN.MS.027075-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 383.0,
+      "ceg": "UTE.CM.RJ.029587-6.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 47.0,
+      "ceg": "UTE.GN.RJ.027888-2.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 49.0,
+      "ceg": "UTE.PE.ES.029664-3.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 50.0,
+      "ceg": "UTE.PE.SP.002082-6.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 54.0,
+      "ceg": "UTE.GN.MG.001276-9.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 60.0,
+      "ceg": "UTE.GN.RJ.001544-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 616.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 617.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 618.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 619.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 62.0,
+      "ceg": "UTE.GN.RJ.027952-8.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 621.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 622.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 623.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 624.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 625.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 626.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 627.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 628.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 629.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 63.0,
+      "ceg": "UTE.GN.MG.001096-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 630.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 631.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 632.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 633.0,
+      "ceg": "UTE.GN.RJ.001544-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 634.0,
+      "ceg": "UTE.GN.RJ.001544-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 635.0,
+      "ceg": "UTE.GN.RJ.001544-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 636.0,
+      "ceg": "UTE.GN.RJ.001544-0.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 68.0,
+      "ceg": "UTE.GN.MS.027975-7.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 715.0,
+      "ceg": "UTE.GN.ES.030054-3.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 786.0,
+      "ceg": "UTE.GN.RJ.027243-4.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 787.0,
+      "ceg": "UTE.GN.RJ.027243-4.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 788.0,
+      "ceg": "UTE.GN.RJ.027243-4.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 789.0,
+      "ceg": "UTE.GN.RJ.027243-4.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 790.0,
+      "ceg": "UTE.GN.RJ.027243-4.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 86.0,
+      "ceg": "UTE.GN.RJ.027243-4.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 90.0,
+      "ceg": "UTE.GN.RJ.028029-1.01"
+    },
+    {
+      "region": "SE",
+      "planningCode": 97.0,
+      "ceg": "UTE.GN.SP.028014-3.01"
+    }
+  ]
+}

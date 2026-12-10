@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+candidate/
+prior/
+*.tar.gz
+*.log
+.DS_Store

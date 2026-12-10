@@ -1,0 +1,95 @@
+# Coletor público de dados ONS — preparação não publicada
+
+Coleta dados abertos do ONS, valida referências e prepara uma janela de sete dias
+com uma versão de recuperação. Não contém o site Energia Agora, autenticação,
+credenciais, banco de usuários, Worker nem publicação no Cloudflare.
+
+## O que será público
+
+- Código Python de transformação/validação e os testes com dados fictícios.
+- Workflow e dependências. Cadastro de referência: região, código ONS e CEG de 145 perfis.
+- Após habilitação separada: pacote de dados públicos ONS tratados, incluindo nomes
+  das usinas, geração horária programada/verificada/solicitada, motivos, CVU,
+  disponibilidade, referências, hashes e cobertura. Logs do workflow são públicos.
+- Quem acessar o repositório público poderá baixar/copiar esses dados e o código.
+  Remover versões da origem não revoga cópias já baixadas por terceiros.
+
+## O que permanece privado
+
+Código/visual do painel, usuários, senhas, cookies, identificadores da conta Cloudflare,
+banco D1, configurações de implantação, certificados, arquivos pessoais e rotina do Mac.
+Nenhuma credencial do painel ou Cloudflare é necessária aqui. O token automático do
+GitHub tem permissão apenas de conteúdo no repositório do coletor durante a execução.
+
+## Executar localmente
+
+Python 3.14. Instale `python -m pip install -r requirements.txt`.
+
+```
+python -m unittest discover -s tests -v
+python collector.py collect --output candidate
+python collector.py validate candidate
+python collector.py pack candidate state.tar.gz
+python collector.py unpack state.tar.gz restored
+```
+
+Na coleta seguinte, use `--state restored` e um novo diretório de saída. Nunca
+execute contra uma base de produção: a saída deve ser nova. Falhas preservam a base anterior.
+
+## Contrato de dados
+
+`current/` contém `history/index.json`, os perfis horários e `details.json`.
+`previous/` guarda exatamente um snapshot anterior (histórico + CVU + disponibilidade).
+`manifest.json` contém SHA-256 de todos os arquivos. Limite total: 20 MB descompactados
+ou 10 MB compactados. A primeira execução usa a própria base como recuperação inicial,
+explicitamente sinalizada; não inventa um snapshot anterior. Uma coleta idêntica
+não substitui a recuperação. Revisões das fontes são compartilhadas dentro da coleta.
+
+Sete dias são os últimos **completos disponíveis**, não necessariamente ontem até D-7:
+24 horas para cada perfil aprovado. Mudança de população bloqueia a atualização para
+revisão. Lacunas de CVU/disponibilidade são `null`, jamais zero presumido. CVU deve
+abranger a data da apuração e a disponibilidade corresponde à mesma hora/CEG.
+Capacidade por CEG não é somada novamente para cada perfil de despacho.
+
+A programação térmica agregada tem 48 patamares de 30 minutos. O pacote mantém a
+cobertura NÃO homologada com a curva instantânea: não habilita novos desvios entre
+universos diferentes e não muda cálculos do painel. Não é telemetria por usina.
+O quadro diário legado por modalidade do painel não faz parte deste coletor.
+
+## Gratuidade e ativação (NÃO feita nesta preparação)
+
+O job só começa em repositório público, no nome aprovado e no commit aprovado,
+com `ONS_COLLECTOR_ENABLED=true`. Runner padrão Ubuntu; sem Actions artifacts,
+sem cache persistente, sem serviço pago. A distribuição usa um único Release de dados,
+com um arquivo contendo as duas versões. Durante promoção podem coexistir dois
+arquivos; o anterior só é removido depois da verificação do novo ponteiro.
+
+As variáveis são vazias por padrão e nada é ativado apenas por copiar estes arquivos:
+
+- `ONS_APPROVED_REPOSITORY`: repositório que for revisado.
+- `ONS_APPROVED_CODE_SHA`: SHA exato do código aprovado, atualizar após cada revisão.
+- `ONS_COLLECTOR_ENABLED`: habilita coleta.
+- `ONS_PUBLIC_DATA_RELEASE_ENABLED`: habilita publicação de DADOS públicos somente.
+- `ONS_ALLOW_BOOTSTRAP`: permitir apenas a primeira inicialização; depois desabilitar.
+
+Não há gatilhos de pull request ou push. Não adicionar tokens a contribuições externas.
+O mantenedor deve revisar mudanças de código antes de aprovar novo SHA.
+Horários-alvo: 13h10, 17h10 e 21h10 de Brasília; GitHub pode atrasar/omitir execuções.
+Após 60 dias sem atividade no repositório público, pode desabilitar agendamentos.
+Não há garantia de serviço nem de preço futuro. Não se usa commit artificial para
+contornar essa regra. Monitorar falhas/idade da base e reativar quando necessário.
+
+Fontes oficiais de limites:
+- https://docs.github.com/en/actions/concepts/billing-and-usage
+- https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
+- https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
+
+## Integração privada futura (não ativada)
+
+O painel continua no Cloudflare e a rotina do Mac permanece como está. Uma etapa
+privada posterior deverá baixar o pacote, validar hashes/cobertura/referências,
+importar somente os campos públicos em uma cópia de teste e manter os arquivos de
+interface/autenticação privados. Este workflow não publica nem atualiza o painel.
+Desligar a rotina do Mac só depois de homologar a integração sem dependência dele.
+A importação pelo Worker deve ter limites de tamanho/processamento e conservar a
+última versão válida em falhas; não executar pandas dentro de requisições do Worker.

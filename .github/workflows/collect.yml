@@ -1,0 +1,58 @@
+name: Collect public ONS data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 16,20 * * *' # 13:10 and 17:10 America/Sao_Paulo
+    - cron: '10 0 * * *'     # 21:10 America/Sao_Paulo (previous UTC date)
+permissions:
+  contents: read
+concurrency:
+  group: ons-public-data
+  cancel-in-progress: false
+jobs:
+  collect:
+    # Defaults OFF. Exact repository and reviewed commit also block forks/private copies.
+    if: >-
+      github.event.repository.private == false &&
+      vars.ONS_COLLECTOR_ENABLED == 'true' &&
+      github.repository == vars.ONS_APPROVED_REPOSITORY &&
+      github.sha == vars.ONS_APPROVED_CODE_SHA
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.14'
+      - name: Install dependencies without persistent cache
+        run: python -m pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Restore last validated state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLOW_BOOTSTRAP: ${{ vars.ONS_ALLOW_BOOTSTRAP }}
+        run: python release_state.py restore prior
+      - name: Collect and validate public data
+        run: |
+          if [ -d prior ]; then
+            python collector.py collect --state prior --output candidate
+          else
+            python collector.py collect --output candidate
+          fi
+          python collector.py validate candidate
+          python collector.py pack candidate state.tar.gz
+      - name: Publish public data package only
+        if: vars.ONS_PUBLIC_DATA_RELEASE_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLOW_PUBLIC_DATA_RELEASE: 'true'
+        run: python release_state.py publish state.tar.gz
+      - name: Summary
+        run: |
+          echo 'Public ONS collector completed. No panel deployment performed.' >> "$GITHUB_STEP_SUMMARY"
+# No upload-artifact, actions/cache, paid runner, marketplace service or Cloudflare token.
