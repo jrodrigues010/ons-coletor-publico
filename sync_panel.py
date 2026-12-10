@@ -25,7 +25,7 @@ class Endpoint:
     def call(self,action,body=None,**params):
         url=self.url+'?'+urllib.parse.urlencode({'action':action,**params})
         for attempt in range(3):
-            req=urllib.request.Request(url,data=body,method='GET' if action=='status' else 'POST',headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json'})
+            req=urllib.request.Request(url,data=body,method='GET' if action=='status' else 'POST',headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json','User-Agent':'ONS-Public-Collector/1.0 (+https://github.com/jrodrigues010/ons-coletor-publico)'})
             try:
                 with urllib.request.urlopen(req,timeout=45,context=ssl.create_default_context(cafile=certifi.where())) as response:
                     raw=response.read(64001)
