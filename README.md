@@ -12,7 +12,7 @@ Coletor publicado e habilitado em 10/12/2026. Duas execuções reais concluídas
 - [Retomada da base existente](https://github.com/jrodrigues010/ons-coletor-publico/actions/runs/48615206425)
 - [Pacote público atual e recuperação](https://github.com/jrodrigues010/ons-coletor-publico/releases/tag/ons-data-state)
 
-O painel não é atualizado por este workflow. Sua integração privada permanece separada.
+A etapa opcional de sincronização envia somente dados validados a um endpoint restrito do painel. Ela exige habilitação e chave própria; não publica código nem administra usuários.
 
 ## Conteúdo público
 
@@ -28,7 +28,7 @@ O painel não é atualizado por este workflow. Sua integração privada permanec
 
 Código/visual do painel, usuários, senhas, cookies, identificadores da conta Cloudflare,
 banco D1, configurações de implantação, certificados, arquivos pessoais e rotina do Mac.
-Nenhuma credencial do painel ou Cloudflare é necessária aqui. O token automático do
+Não é usada senha de usuário nem token de administração Cloudflare. A integração usa uma chave exclusiva de ingestão, guardada como GitHub Secret, com permissão somente para dados térmicos. O token automático do
 GitHub tem permissão apenas de conteúdo no repositório do coletor durante a execução.
 
 ## Executar localmente
@@ -94,12 +94,10 @@ Fontes oficiais de limites:
 - https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases
 - https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
 
-## Integração privada futura (não ativada)
+## Integração privada opcional
 
-O painel continua no Cloudflare e a rotina do Mac permanece como está. Uma etapa
-privada posterior deverá baixar o pacote, validar hashes/cobertura/referências,
-importar somente os campos públicos em uma cópia de teste e manter os arquivos de
-interface/autenticação privados. Este workflow não publica nem atualiza o painel.
-Desligar a rotina do Mac só depois de homologar a integração sem dependência dele.
-A importação pelo Worker deve ter limites de tamanho/processamento e conservar a
-última versão válida em falhas; não executar pandas dentro de requisições do Worker.
+O painel continua privado no Cloudflare. `sync_panel.py` envia um manifesto e os JSONs validados, um arquivo por vez. A chave `THERMAL_SYNC_KEY` fica em Secrets; `THERMAL_SYNC_URL` é uma variável de repositório. Nenhum valor aparece no código ou nos logs. Somente `ONS_PANEL_SYNC_ENABLED=true` ativa essa etapa.
+
+O receptor mantém atual, recuperação e no máximo um candidato temporário. Só promove após verificar todos os arquivos. Falhas preservam a base anterior, e uma execução idêntica não envia novamente os arquivos. O processamento de CSV/Parquet continua no GitHub.
+
+A chave restrita não permite alterar usuários, senhas, código, configurações de conta ou recursos Cloudflare. Não adicioná-la ao repositório nem a contribuições externas.

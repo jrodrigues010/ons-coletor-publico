@@ -52,6 +52,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ALLOW_PUBLIC_DATA_RELEASE: 'true'
         run: python release_state.py publish state.tar.gz
+      - name: Synchronize validated thermal data (restricted endpoint)
+        if: vars.ONS_PANEL_SYNC_ENABLED == 'true'
+        env:
+          THERMAL_SYNC_URL: ${{ vars.THERMAL_SYNC_URL }}
+          THERMAL_SYNC_KEY: ${{ secrets.THERMAL_SYNC_KEY }}
+        run: python sync_panel.py candidate
       - name: Summary
         run: |
           echo 'Public ONS collector completed. No panel deployment performed.' >> "$GITHUB_STEP_SUMMARY"
