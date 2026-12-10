@@ -1,10 +1,20 @@
-# Coletor público de dados ONS — preparação não publicada
+# Coletor público de dados ONS
 
 Coleta dados abertos do ONS, valida referências e prepara uma janela de sete dias
 com uma versão de recuperação. Não contém o site Energia Agora, autenticação,
 credenciais, banco de usuários, Worker nem publicação no Cloudflare.
 
-## O que será público
+## Estado da publicação
+
+Coletor publicado e habilitado em 10/12/2026. Duas execuções reais concluídas:
+
+- [Primeira coleta e publicação](https://github.com/jrodrigues010/ons-coletor-publico/actions/runs/48614818054)
+- [Retomada da base existente](https://github.com/jrodrigues010/ons-coletor-publico/actions/runs/48615206425)
+- [Pacote público atual e recuperação](https://github.com/jrodrigues010/ons-coletor-publico/releases/tag/ons-data-state)
+
+O painel não é atualizado por este workflow. Sua integração privada permanece separada.
+
+## Conteúdo público
 
 - Código Python de transformação/validação e os testes com dados fictícios.
 - Workflow e dependências. Cadastro de referência: região, código ONS e CEG de 145 perfis.
@@ -56,7 +66,7 @@ cobertura NÃO homologada com a curva instantânea: não habilita novos desvios 
 universos diferentes e não muda cálculos do painel. Não é telemetria por usina.
 O quadro diário legado por modalidade do painel não faz parte deste coletor.
 
-## Gratuidade e ativação (NÃO feita nesta preparação)
+## Gratuidade e controles de ativação
 
 O job só começa em repositório público, no nome aprovado e no commit aprovado,
 com `ONS_COLLECTOR_ENABLED=true`. Runner padrão Ubuntu; sem Actions artifacts,
