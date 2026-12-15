@@ -10,7 +10,10 @@ def make_manifest(state):
     index=collector.read(root/'history/index.json');details=collector.read(root/'details.json')
     files=[{'name':p.relative_to(root).as_posix(),'sha256':collector.sha(p),'bytes':p.stat().st_size} for p in sorted(root.rglob('*')) if p.is_file()]
     if max(f['bytes'] for f in files)>256000 or sum(f['bytes'] for f in files)>5000000:raise ValueError('Pacote ultrapassa limite do endpoint')
-    return {'id':m['currentRevision'],'collectedAtUtc':m['createdAtUtc'],'sourceSha':index['source']['sha256'],'dates':index['retention']['dates'],
+    coverage = [[p['id'],p['region'],p['planningCode'],p['ceg'],
+                 sum(1<<i for i,d in enumerate(index['retention']['dates']) if d in p['dates'])]
+                for p in index['profiles']]
+    return {'coverage':coverage,'id':m['currentRevision'],'collectedAtUtc':m['createdAtUtc'],'sourceSha':index['source']['sha256'],'dates':index['retention']['dates'],
             'historyEnd':index['maxObservation'],'observed':details['historical']['instant'],'programmingDate':index['programming']['date'],
             'upstream':[{k:s[k] for k in ('url','sha256')} for s in index['source']['upstream']],'files':files}
 

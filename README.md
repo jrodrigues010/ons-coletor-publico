@@ -56,12 +56,14 @@ explicitamente sinalizada; não inventa um snapshot anterior. Uma coleta idênti
 não substitui a recuperação. Revisões das fontes são compartilhadas dentro da coleta.
 
 Sete dias são os últimos **completos disponíveis**, não necessariamente ontem até D-7:
-24 horas para cada perfil aprovado **na data**. A lista-base permanece em
-`config/coverage.json`; `profileAdditions` registra novas identidades revisadas
-a partir da data efetiva na fonte, sem criar pontos anteriores. Uma identidade
-não aprovada bloqueia a atualização para revisão; uma falta não reduz a cobertura
-esperada. O catálogo lista somente as datas efetivamente disponíveis de cada perfil.
-A apuração e a versão de recuperação também são validadas na respectiva data.
+24 horas por perfil vigente. O estado anterior preserva a cobertura das datas já
+validadas. Uma entrada exige identidade térmica válida e dia completo. Uma saída
+de cobertura exige duas datas consecutivas completas com a mesma população.
+Ausências isoladas e dias parciais ficam pendentes. O retorno exige um dia completo.
+A perda de um subsistema ou alteração acima de 10% (mínimo de dois perfis)
+interrompe o avanço naquela data. A saída indica ausência na série do ONS,
+sem afirmar desativação física. O cadastro inicial também valida pacotes legados.
+O manifesto contém a vigência de cada perfil dentro dos sete dias.
 Portocém I (N, CEG UTE.GN.PA.037748-1.02, código de planejamento vazio)
 consta com 24 horas desde 11/12/2026 no CSV revisado do ONS. Lacunas de CVU/disponibilidade são `null`, jamais zero presumido. CVU deve
 abranger a data da apuração e a disponibilidade corresponde à mesma hora/CEG.

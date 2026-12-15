@@ -5,6 +5,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from urllib.error import HTTPError
 import pandas as pd
+import thermal_coverage as coverage
 ROOT = Path(__file__).resolve().parent
 MAX_STATE = 20_000_000
 MAX_ARCHIVE = 10_000_000
@@ -75,8 +76,19 @@ def validate_snapshot(snapshot):
     if not re.fullmatch('[a-f0-9]{64}', digest): raise ValueError('Revisão inválida')
     config = read(ROOT/'config/coverage.json')
     daily = {day: population_for(config, day) for day in dates}
+    if 'dailyProfiles' in index:
+        groups = index['dailyProfiles']
+        if set(groups) != set(dates): raise ValueError('Datas da cobertura divergentes')
+        profiles = {p['id']:identity(p) for p in index['profiles']}
+        daily = {}
+        for day, ids in groups.items():
+            if len(set(ids)) != len(ids) or not set(ids) <= profiles.keys(): raise ValueError('Perfis inconsistentes')
+            keys = {profiles[i] for i in ids}
+            if not keys or any(not coverage.trusted(k) for k in keys): raise ValueError('Identidade inválida')
+            daily[day] = keys
+        if details['historical']['instant'][:10] < dates[-1]: raise ValueError('Apuração anterior à cobertura')
     check_population(index['profiles'], set().union(*daily.values()))
-    check_population(details['historical']['rows'], population_for(config, details['historical']['instant'][:10]))
+    check_population(details['historical']['rows'], daily[dates[-1]] if 'dailyProfiles' in index else population_for(config, details['historical']['instant'][:10]))
     if set(details) != {'meta','historical','sources','quality'}:
         raise ValueError('Campos fora do contrato público')
     total = 0
@@ -200,7 +212,7 @@ def collect_snapshot(out, today, cache, fetch=history.download, prior=None):
             memo[url]=(path,source|{'filename':filename})
         return memo[url]
     months=[today.replace(day=1)]
-    if today.day<=8: months.insert(0,(months[0]-timedelta(days=1)).replace(day=1))
+    if today.day<=8 or (prior and read(prior/'history/index.json')['retention']['dates'][0] < months[0].isoformat()): months.insert(0,(months[0]-timedelta(days=1)).replace(day=1))
     records=[];sources=[];frames=[];fields=None
     for month in months:
         try:path,source=get('geracao_termica_despacho_2_ho',f'GERACAO_TERMICA_DESPACHO-2_{month:%Y_%m}.csv')
@@ -210,7 +222,14 @@ def collect_snapshot(out, today, cache, fetch=history.download, prior=None):
         sources.append(source);frames.append(pd.read_csv(path,sep=';'))
         with path.open(encoding='utf-8-sig',newline='') as stream:
             reader=csv.DictReader(stream,delimiter=';');fields=reader.fieldnames;records.extend(reader)
-    expected = lambda day: population_for(config, day)
+    previous = {}
+    if prior:
+        old = read(prior/'history/index.json')
+        previous = {d:{identity(p) for p in old['profiles'] if d in p['dates']} for d in old['retention']['dates']}
+    daily = coverage.populations(records,today,population_for(config,today.isoformat()),previous)
+    if not daily: raise ValueError('Nenhuma data com cobertura confirmada')
+    records = [r for r in records if r['din_instante'][:10] in daily]
+    expected = daily.__getitem__
     rows,days=history.select_window(records,today,expected)
     selected=cache/'historical-seven-days.csv'
     with selected.open('w',encoding='utf-8',newline='') as stream:
@@ -223,9 +242,21 @@ def collect_snapshot(out, today, cache, fetch=history.download, prior=None):
     index['retention']={'days':7,'dates':days,'recoveryVersions':1,'completeness':'24 horas por perfil vigente na data; programada e verificada obrigatórias'}
     index['update']={'state':'success','scheduler':'public-collector-candidate','lastSuccessUtc':datetime.now(timezone.utc).isoformat(),
                      'lagDays':(today-date.fromisoformat(days[-1])).days}
+    index['dailyProfiles'] = {d:sorted(p['id'] for p in index['profiles'] if d in p['dates']) for d in days}
     write(out/'history/index.json',index)
     frame=pd.concat(frames,ignore_index=True)
     if (pd.to_datetime(frame.din_instante).dt.date>today).any():raise ValueError('Apuração futura')
+    # Keep newer complete hours only for the last confirmed population.
+    # A pending change never advances the hourly snapshot with a partial roster.
+    later = frame[frame.din_instante.str[:10] > days[-1]]
+    eligible = set()
+    for instant, group in later.groupby('din_instante'):
+        thermal = group[~(group.nom_usina.str.contains('Angra|Nuclear',case=False,na=False)|group.ceg.str.startswith('UTN.',na=False))]
+        keys = {(r.id_subsistema.strip(), None if pd.isna(r.cod_usinaplanejamento) else float(r.cod_usinaplanejamento), r.ceg.strip()) for r in thermal.itertuples()}
+        if keys == daily[days[-1]] and len(keys)==len(thermal) and thermal[['val_proggeracao','val_verifgeracao','val_geracaodespachada']].notna().all().all():
+            eligible.add(instant)
+            daily[instant[:10]] = daily[days[-1]]
+    frame=frame[frame.din_instante.str[:10].isin(days) | frame.din_instante.isin(eligible)].copy()
     base={'meta':{'reasonLabels':config['reasonLabels']},'historical':{'instant':'1900-01-01 00:00:00','rows':config['profiles']},
           'quality':{},'sources':{'historical':{},'availability':{},'cvu':{}}}
     if prior:base['historical']['instant']=read(prior/'details.json')['historical']['instant']
