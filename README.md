@@ -56,8 +56,14 @@ explicitamente sinalizada; não inventa um snapshot anterior. Uma coleta idênti
 não substitui a recuperação. Revisões das fontes são compartilhadas dentro da coleta.
 
 Sete dias são os últimos **completos disponíveis**, não necessariamente ontem até D-7:
-24 horas para cada perfil aprovado. Mudança de população bloqueia a atualização para
-revisão. Lacunas de CVU/disponibilidade são `null`, jamais zero presumido. CVU deve
+24 horas para cada perfil aprovado **na data**. A lista-base permanece em
+`config/coverage.json`; `profileAdditions` registra novas identidades revisadas
+a partir da data efetiva na fonte, sem criar pontos anteriores. Uma identidade
+não aprovada bloqueia a atualização para revisão; uma falta não reduz a cobertura
+esperada. O catálogo lista somente as datas efetivamente disponíveis de cada perfil.
+A apuração e a versão de recuperação também são validadas na respectiva data.
+Portocém I (N, CEG UTE.GN.PA.037748-1.02, código de planejamento vazio)
+consta com 24 horas desde 11/12/2026 no CSV revisado do ONS. Lacunas de CVU/disponibilidade são `null`, jamais zero presumido. CVU deve
 abranger a data da apuração e a disponibilidade corresponde à mesma hora/CEG.
 Capacidade por CEG não é somada novamente para cada perfil de despacho.
 

@@ -18,6 +18,16 @@
     "constrainedoff": "Constrained off",
     "inflexibilidadedessem": "Inflexibilidade DESSEM"
   },
+  "profileAdditions": [
+    {
+      "from": "2026-12-11",
+      "profile": {
+        "region": "N",
+        "planningCode": null,
+        "ceg": "UTE.GN.PA.037748-1.02"
+      }
+    }
+  ],
   "profiles": [
     {
       "region": "N",

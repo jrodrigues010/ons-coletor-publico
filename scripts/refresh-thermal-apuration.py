@@ -17,7 +17,7 @@ number=supp.number
 def identity(row):
  return (str(row['region']).strip(),number(row['planningCode']),str(row['ceg']).strip())
 
-def select_hour(base,frame):
+def select_hour(base,frame,expected_for_day=None):
  required={'din_instante','din_publicacao','nom_usina','cod_usinaplanejamento','ceg','id_subsistema','nom_combustivel','val_proggeracao','val_verifgeracao','val_geracaodespachada','val_progdisponibilidade','val_despom','val_despfom','tip_restricaoeletrica','dsc_tpmotivorestricao'}
  reasons=set(base['meta']['reasonLabels'])
  required|={'val_prog'+r for r in reasons}|{'val_verif'+r for r in reasons-{'ordemdemeritoref','inflexibilidadedessem'}}
@@ -26,14 +26,15 @@ def select_hour(base,frame):
  stamps=pd.to_datetime(frame.din_instante,format='%Y-%m-%d %H:%M:%S',errors='raise')
  if stamps.isna().any() or (stamps.dt.minute.ne(0)|stamps.dt.second.ne(0)).any():raise ValueError('Apuração não horária')
  thermal=frame[~(frame.nom_usina.str.contains('Angra|Nuclear',case=False,na=False)|frame.ceg.str.startswith('UTN.',na=False))].copy()
- expected={identity(r) for r in base['historical']['rows']}
- if len(expected)!=len(base['historical']['rows']) or not expected:raise ValueError('População de referência inválida')
+ baseline={identity(r) for r in base['historical']['rows']}
+ if expected_for_day is None and (len(baseline)!=len(base['historical']['rows']) or not baseline):raise ValueError('População de referência inválida')
  def source_id(r):return identity({'region':r.id_subsistema,'planningCode':r.cod_usinaplanejamento,'ceg':r.ceg})
  thermal['_identity']=[source_id(r) for _,r in thermal.iterrows()]
  skipped=[]
  for instant,rows in sorted(thermal.groupby('din_instante'),reverse=True):
   if instant<base['historical']['instant']:break
   if rows['_identity'].duplicated().any():raise ValueError('Perfil duplicado na hora '+instant)
+  expected=baseline if expected_for_day is None else expected_for_day(instant[:10])
   population=set(rows['_identity'])
   if population-expected:raise ValueError('Nova população exige revisão de cobertura: '+instant)
   if population!=expected:
@@ -43,8 +44,8 @@ def select_hour(base,frame):
   return instant,rows,skipped,len(frame[frame.din_instante.eq(instant)])-len(rows)
  raise ValueError('Sem hora completa não regressiva para a população validada')
 
-def reconcile(base,frame,availability,cvu):
- instant,selected,skipped,nuclear=select_hour(base,frame)
+def reconcile(base,frame,availability,cvu,expected_for_day=None):
+ instant,selected,skipped,nuclear=select_hour(base,frame,expected_for_day)
  out=copy.deepcopy(base);rows=[];counts=Counter(selected.ceg)
  for _,r in selected.iterrows():
   def motifs(prefix):return {key:number(r[prefix+key]) for key in base['meta']['reasonLabels'] if prefix+key in selected and number(r[prefix+key])!=0}
@@ -61,6 +62,6 @@ def reconcile(base,frame,availability,cvu):
  out['sources']['historical'].update(observationRaw=instant,publicationRaw=publication)
  out['quality'].update(historicalProfiles=len(rows),historicalDistinctCegs=len(counts),excludedHistoricalNuclearProfiles=nuclear,cegsWithMultipleDispatchProfiles=sum(v>1 for v in counts.values()),cvuExactDuplicateRowsRemoved=len(cvu)-len(cvu.drop_duplicates()))
  out=supp.reconcile(out,availability,cvu)
- out['meta']['apurationRefresh']={'state':'success','referenceInstant':instant,'previousInstant':base['historical']['instant'],'mode':'local-test','automaticPublicationEnabled':False,'skippedHours':skipped,'coverage':'Mesma população validada; hora completa por perfil. CVU da semana e disponibilidade da mesma hora. Não é tempo real.'}
+ out['meta']['apurationRefresh']={'state':'success','referenceInstant':instant,'previousInstant':base['historical']['instant'],'mode':'local-test','automaticPublicationEnabled':False,'skippedHours':skipped,'coverage':'População validada por data; hora completa por perfil. CVU da semana e disponibilidade da mesma hora. Não é tempo real.'}
  out['meta'].pop('supplementRefresh',None)
  return out

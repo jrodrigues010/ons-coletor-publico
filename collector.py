@@ -39,8 +39,21 @@ def identity(row):
     return (row['region'], None if value is None or str(value).strip() == '' else float(value), row['ceg'])
 
 
-def check_population(profiles):
-    expected = {identity(p) for p in read(ROOT/'config/coverage.json')['profiles']}
+def population_for(config, day):
+    """Reviewed population in the source, keyed by first observed complete date."""
+    active = [identity(p) for p in config['profiles']]
+    for change in config.get('profileAdditions', []):
+        start = date.fromisoformat(change['from']).isoformat()
+        if start <= day:
+            active.append(identity(change['profile']))
+    if not active or len(active) != len(set(active)):
+        raise ValueError('População de referência inválida')
+    return set(active)
+
+
+def check_population(profiles, expected=None):
+    if expected is None:
+        expected = {identity(p) for p in read(ROOT/'config/coverage.json')['profiles']}
     actual = [identity(p) for p in profiles]
     if len(actual) != len(set(actual)) or set(actual) != expected:
         raise ValueError('População mudou: revisão de cobertura obrigatória')
@@ -60,7 +73,10 @@ def validate_snapshot(snapshot):
     for day in dates: date.fromisoformat(day)
     digest = index['source']['sha256']
     if not re.fullmatch('[a-f0-9]{64}', digest): raise ValueError('Revisão inválida')
-    check_population(index['profiles']); check_population(details['historical']['rows'])
+    config = read(ROOT/'config/coverage.json')
+    daily = {day: population_for(config, day) for day in dates}
+    check_population(index['profiles'], set().union(*daily.values()))
+    check_population(details['historical']['rows'], population_for(config, details['historical']['instant'][:10]))
     if set(details) != {'meta','historical','sources','quality'}:
         raise ValueError('Campos fora do contrato público')
     total = 0
@@ -70,7 +86,10 @@ def validate_snapshot(snapshot):
         if not re.fullmatch('[a-f0-9]{24}', pid) or profile['file'] != f'{digest[:16]}/{pid}.json':
             raise ValueError('Caminho de perfil inválido')
         data = read(snapshot/'history'/profile['file'])
-        if data['id'] != pid or set(data['days']) != set(dates): raise ValueError('Perfil incompleto')
+        active_dates = [day for day in dates if identity(profile) in daily[day]]
+        if (data['id'] != pid or set(data['days']) != set(active_dates)
+                or ('dates' in profile and profile['dates'] != active_dates)):
+            raise ValueError('Perfil incompleto ou fora da vigência de cobertura')
         for points in data['days'].values():
             if len(points) != 24 or {p['hour'] for p in points} != set(range(24)):
                 raise ValueError('Dia incompleto')
@@ -191,7 +210,8 @@ def collect_snapshot(out, today, cache, fetch=history.download, prior=None):
         sources.append(source);frames.append(pd.read_csv(path,sep=';'))
         with path.open(encoding='utf-8-sig',newline='') as stream:
             reader=csv.DictReader(stream,delimiter=';');fields=reader.fieldnames;records.extend(reader)
-    rows,days=history.select_window(records,today)
+    expected = lambda day: population_for(config, day)
+    rows,days=history.select_window(records,today,expected)
     selected=cache/'historical-seven-days.csv'
     with selected.open('w',encoding='utf-8',newline='') as stream:
         writer=csv.DictWriter(stream,fieldnames=fields,delimiter=';');writer.writeheader();writer.writerows(rows)
@@ -200,7 +220,7 @@ def collect_snapshot(out, today, cache, fetch=history.download, prior=None):
     if index['programming']['date'] != today.isoformat(): raise ValueError('Programação não corresponde ao dia solicitado')
     index['source'].update(url='https://dados.ons.org.br/dataset/geracao-termica-despacho-2', upstream=sources,
                            hashMeaning='SHA-256 do recorte de sete dias; hashes das origens em upstream')
-    index['retention']={'days':7,'dates':days,'recoveryVersions':1,'completeness':'24 horas por perfil; programada e verificada obrigatórias'}
+    index['retention']={'days':7,'dates':days,'recoveryVersions':1,'completeness':'24 horas por perfil vigente na data; programada e verificada obrigatórias'}
     index['update']={'state':'success','scheduler':'public-collector-candidate','lastSuccessUtc':datetime.now(timezone.utc).isoformat(),
                      'lagDays':(today-date.fromisoformat(days[-1])).days}
     write(out/'history/index.json',index)
@@ -209,10 +229,10 @@ def collect_snapshot(out, today, cache, fetch=history.download, prior=None):
     base={'meta':{'reasonLabels':config['reasonLabels']},'historical':{'instant':'1900-01-01 00:00:00','rows':config['profiles']},
           'quality':{},'sources':{'historical':{},'availability':{},'cvu':{}}}
     if prior:base['historical']['instant']=read(prior/'details.json')['historical']['instant']
-    instant,_,_,_=apuration.select_hour(base,frame);stamp=datetime.fromisoformat(instant)
+    instant,_,_,_=apuration.select_hour(base,frame,expected);stamp=datetime.fromisoformat(instant)
     availability,asource=get('disponibilidade_usina_ho',f'DISPONIBILIDADE_USINA_{stamp:%Y_%m}.csv')
     cvu,csource=get('cvu_usitermica_se',f'CVU_USINA_TERMICA_{stamp:%Y}.csv')
-    details=apuration.reconcile(base,frame,pd.read_csv(availability,sep=';'),pd.read_csv(cvu,sep=';'))
+    details=apuration.reconcile(base,frame,pd.read_csv(availability,sep=';'),pd.read_csv(cvu,sep=';'),expected)
     source=next(s for s in sources if s['filename']==f'GERACAO_TERMICA_DESPACHO-2_{stamp:%Y_%m}.csv')
     for key,info in [('historical',source),('availability',asource),('cvu',csource)]:details['sources'][key].update(info)
     details['meta']['apurationRefresh'].update(mode='public-collector-candidate',automaticPublicationEnabled=False)
